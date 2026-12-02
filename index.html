@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAIL-SSP | Newspaper Distribution Tracker</title>
+<style>
+:root{--navy:#12304a;--blue:#176b87;--red:#b3262d;--bg:#f3f6f8;--card:#fff;--text:#1d2935;--muted:#647383;--line:#dce4e9;--soft:#eaf2f5;--green:#16794b;--shadow:0 5px 20px rgba(18,48,74,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",Arial,sans-serif}body.dark{--bg:#101820;--card:#182530;--text:#e8eef2;--muted:#a8b6c1;--line:#30414e;--soft:#203746;--shadow:0 5px 20px rgba(0,0,0,.18)}
+header{background:linear-gradient(110deg,#102c45,#176b87);color:#fff;padding:22px max(20px,calc((100% - 1200px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}.emblem{width:46px;height:46px;border:2px solid #fff;border-radius:50%;display:grid;place-items:center;font-weight:800;letter-spacing:-1px}.brand h1{font-size:20px;margin:0}.brand p{margin:2px 0 0;color:#d4e5ed;font-size:12px;letter-spacing:.7px;text-transform:uppercase}
+.header-actions{display:flex;gap:8px;align-items:center}button,.btn{border:0;border-radius:7px;padding:10px 14px;font:600 13px inherit;cursor:pointer;transition:.15s}button:focus,input:focus,select:focus{outline:2px solid #58a9c5;outline-offset:1px}.header-actions button{background:#ffffff1c;color:#fff;border:1px solid #ffffff40}.header-actions button:hover{background:#ffffff30}
+main{max-width:1200px;margin:24px auto;padding:0 18px 48px}.toolbar,.panel,.dept-card,.stat{background:var(--card);border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow)}.toolbar{padding:16px;display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:18px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}input,select{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit;min-height:38px}.toolbar input{min-width:165px}.date-state{margin-left:auto;color:var(--muted);font-size:12px}.date-state strong{color:var(--blue)}
+.tabs{display:flex;gap:5px;overflow:auto;border-bottom:1px solid var(--line);margin-bottom:18px}.tab{background:transparent;color:var(--muted);border-radius:7px 7px 0 0;padding:11px 15px;white-space:nowrap}.tab.active{color:var(--blue);background:var(--card);border-bottom:3px solid var(--blue)}
+.view{display:none}.view.active{display:block}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 13px}.section-head h2{font-size:18px;margin:0}.muted{color:var(--muted)}.notice{background:var(--soft);border-left:4px solid var(--blue);padding:10px 13px;border-radius:6px;margin-bottom:14px;color:var(--text);font-size:13px}
+.dept-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.dept-card{padding:15px}.dept-title{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px}.dept-title h3{font-size:15px;margin:0}.count{font-size:11px;color:var(--muted);background:var(--soft);padding:3px 7px;border-radius:20px}
+.paper-row{display:grid;grid-template-columns:minmax(0,1fr) 82px 55px 28px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.paper-name{display:flex;align-items:center;gap:8px;font-size:13px}.paper-name input{width:17px;height:17px;min-height:auto;accent-color:var(--blue)}.paper-row input[type=number]{width:100%;min-width:0;padding:7px}.paper-row .qty-label{font-size:10px;color:var(--muted);text-align:right}.remove-paper{padding:5px 7px;background:#fff0f0;color:#a21f28;border:1px solid #f0c9cb;font-size:12px}.add-line{display:flex;gap:7px;margin-top:12px}.add-line input{min-width:0;flex:1}.add-line button{background:var(--soft);color:var(--blue);padding:8px 10px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.primary{background:var(--blue);color:#fff}.primary:hover{background:#12566d}.secondary{background:var(--soft);color:var(--text);border:1px solid var(--line)}.danger{background:#fff0f0;color:#a21f28;border:1px solid #f0c9cb}.success{color:var(--green);font-weight:600;margin-left:8px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.stat{padding:15px}.stat span{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:.4px}.stat strong{display:block;font-size:25px;margin-top:4px;color:var(--blue)}
+.panel{padding:16px;margin-bottom:15px}.panel h3{margin:0 0 12px;font-size:15px}.report-controls{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:15px}.report-controls .field{min-width:130px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:580px}th,td{text-align:left;padding:10px 11px;border-bottom:1px solid var(--line);font-size:12px}th{background:var(--soft);color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.5px;position:sticky;top:0}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}.empty{padding:24px;text-align:center;color:var(--muted)}
+.history-date{font-weight:700}.pill{display:inline-block;background:var(--soft);border-radius:20px;padding:3px 8px;font-size:11px;color:var(--muted)}
+.mag-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}.mag-form .field{min-width:0}.mag-form button{height:38px}
+.toast{position:fixed;right:20px;bottom:20px;background:#173d50;color:white;padding:12px 16px;border-radius:8px;box-shadow:var(--shadow);opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s;z-index:20}.toast.show{opacity:1;transform:translateY(0)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
+@media(max-width:760px){.dept-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.mag-form{grid-template-columns:repeat(2,minmax(0,1fr))}.date-state{margin-left:0;width:100%}}
+@media(max-width:430px){header{padding:17px}.brand h1{font-size:17px}.emblem{width:40px;height:40px}.toolbar{align-items:stretch}.toolbar .field{flex:1}.toolbar input{width:100%}.paper-row{grid-template-columns:minmax(0,1fr) 60px 48px 26px;gap:4px}.mag-form{grid-template-columns:1fr 1fr}}
+@media print{header,.toolbar,.tabs,.actions,.header-actions,.report-controls button,footer{display:none!important}body{background:#fff;color:#111}.panel,.stat,.dept-card{box-shadow:none;border:1px solid #bbb;break-inside:avoid}main{max-width:none;margin:0;padding:0}.view{display:none!important}#reports.view{display:block!important}#reports .panel{display:block}#reports .stats{display:none}table{min-width:0}th,td{color:#111}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="emblem">SAIL</div><div><h1>Newspaper Distribution Tracker</h1><p>Salem Steel Plant · General Administration Department</p></div></div>
+ <div class="header-actions"><button id="themeBtn" type="button">☾ Dark mode</button><button id="backupBtn" type="button">JSON Backup</button><button id="restoreBtn" type="button">Restore Backup</button><input id="restoreFile" type="file" accept=".json,application/json" hidden></div>
+</header>
+<main>
+ <section class="toolbar">
+  <div class="field"><label for="entryDate">Distribution date</label><input id="entryDate" type="date"></div>
+  <button class="secondary" id="todayBtn" type="button">Today</button>
+  <div class="date-state" id="dateState"></div>
+ </section>
+ <nav class="tabs" aria-label="Main sections">
+  <button class="tab active" data-tab="entry" type="button">Daily Entry</button>
+  <button class="tab" data-tab="reports" type="button">Monthly Reports</button>
+  <button class="tab" data-tab="history" type="button">Distribution History</button>
+  <button class="tab" data-tab="magazines" type="button">DC CISF Magazines</button>
+ </nav>
+ <section class="view active" id="entry">
+  <div class="section-head"><h2>Department-wise allocation</h2><span class="muted" id="entrySub"></span></div>
+  <div class="notice">Tick a newspaper only after it has actually been distributed. Enter the number of copies; allocated newspapers are not counted until saved as distributed.</div>
+  <div class="dept-grid" id="deptGrid"></div>
+  <div class="actions"><button class="primary" id="saveBtn" type="button">Save Distribution</button><button class="secondary" id="clearBtn" type="button">Clear unsaved changes</button><span class="success" id="savedLabel" aria-live="polite"></span></div>
+ </section>
+ <section class="view" id="reports">
+  <div class="section-head"><h2>Monthly summary</h2><span class="muted" id="reportMonthLabel"></span></div>
+  <div class="report-controls">
+   <div class="field"><label for="reportMonth">Month</label><select id="reportMonth"></select></div>
+   <div class="field"><label for="reportYear">Year</label><select id="reportYear"></select></div>
+   <button class="secondary" id="refreshReport" type="button">Refresh report</button>
+   <button class="secondary" id="csvBtn" type="button">Export monthly CSV</button>
+   <button class="secondary" id="printBtn" type="button">Print report</button>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="panel"><h3>Newspaper-wise monthly totals</h3><div class="table-wrap" id="paperReport"></div></div>
+  <div class="panel"><h3>Department-wise monthly totals</h3><div class="table-wrap" id="deptReport"></div></div>
+  <div class="panel"><h3>Daily distribution totals</h3><div class="table-wrap" id="dailyReport"></div></div>
+  <div class="panel"><h3>DC CISF – separate magazine report</h3><div class="table-wrap" id="magReport"></div></div>
+ </section>
+ <section class="view" id="history">
+  <div class="section-head"><h2>Date-wise distribution history</h2><span class="muted">Select a date above to load and correct its records.</span></div>
+  <div class="panel"><div class="table-wrap" id="historyTable"></div></div>
+ </section>
+ <section class="view" id="magazines">
+  <div class="section-head"><h2>DC CISF – Magazine Register</h2><span class="muted">Kept separate from regular newspaper totals.</span></div>
+  <div class="panel">
+   <h3>Add magazine distribution</h3>
+   <div class="mag-form">
+    <div class="field"><label for="magDate">Distribution date</label><input id="magDate" type="date"></div>
+    <div class="field"><label for="magName">Magazine name</label><input id="magName" placeholder="Enter magazine name"></div>
+    <div class="field"><label for="magQty">Quantity</label><input id="magQty" type="number" min="1" step="1" value="1"></div>
+    <div class="field"><label for="magRemarks">Remarks (optional)</label><input id="magRemarks" placeholder="Remarks"></div>
+   </div>
+   <div class="actions"><button class="primary" id="addMagBtn" type="button">Save magazine entry</button></div>
+  </div>
+  <div class="panel"><h3>Magazine distribution records</h3><div class="table-wrap" id="magHistory"></div></div>
+ </section>
+</main>
+<footer>SAIL – Salem Steel Plant · General Administration Department · Data is stored locally in this browser.</footer>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(() => {
+'use strict';
+const STORAGE_KEY='sail_ssp_newspaper_tracker_v1';
+const ALLOCATIONS=[
+ ['Library',['THE HINDU','DINATHANDHI','HINDU TAMIL']],
+ ["ED's Office",['BUSINESS LINE']],
+ ['CGM I/C Works',['BUSINESS LINE','TIMES OF INDIA']],
+ ['CGM SMS & Projects',['BUSINESS LINE','TIMES OF INDIA']],
+ ['CGM F&A',['BUSINESS LINE','INDIAN EXPRESS']],
+ ['CGM Marketing',['BUSINESS LINE','TIMES OF INDIA']],
+ ['Public Relations',['TIMES OF INDIA','INDIAN EXPRESS','DINATHANDHI','KAALAIKATHIR','DINAMALAR','DINAMANI','HINDU TAMIL','THE HINDU','DINAKARAN']]
+];
+let db={days:{},magazines:[]};
+let currentDate='';
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate=s=>s?new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'';
+function load(){try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const parsed=JSON.parse(raw);if(parsed&&parsed.days&&Array.isArray(parsed.magazines))db=parsed}}catch(e){toast('Could not read saved data. A fresh register has been opened.')}} 
+function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(db))}
+function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600)}
+function dateRecord(date){return db.days[date]||{departments:{}}}
+function setDate(date){currentDate=date;$('entryDate').value=date;$('magDate').value=date;$('savedLabel').textContent='';renderEntry();renderHistory();$('dateState').innerHTML=date===today()?'<strong>Today</strong> · New or existing daily record':'<strong>Historical date</strong> · Editing the original record';$('entrySub').textContent=fmtDate(date)+(date===today()?' · Current date':' · Previous date – corrections enabled')}
+function getRows(){const out={};document.querySelectorAll('.dept-card').forEach(card=>{const dept=card.dataset.dept;out[dept]=[];card.querySelectorAll('.paper-row').forEach(row=>{out[dept].push({name:row.dataset.paper,distributed:row.querySelector('.dist').checked,quantity:Math.max(0,parseInt(row.querySelector('.qty').value||'0',10)||0)})})});return out}
+function renderEntry(){
+ const saved=dateRecord(currentDate).departments||{};let html='';
+ ALLOCATIONS.forEach(([dept,papers])=>{
+  const existing=saved[dept]||[];const names=[...papers];existing.forEach(r=>{if(!names.includes(r.name))names.push(r.name)});
+  html+=`<article class="dept-card" data-dept="${esc(dept)}"><div class="dept-title"><h3>${esc(dept)}</h3><span class="count">${names.length} newspapers</span></div>`;
+  names.forEach(name=>{const rec=existing.find(r=>r.name===name)||{distributed:false,quantity:1};html+=rowHTML(name,rec)});
+  html+=`<div class="add-line"><input class="new-paper" placeholder="Add missed newspaper" aria-label="Add newspaper to ${esc(dept)}"><button type="button" class="add-paper">+ Add</button></div></article>`;
+ });
+ html+=`<article class="dept-card" data-dept="DC CISF"><div class="dept-title"><h3>DC CISF</h3><span class="count">Separate register</span></div><p class="muted">Occasional magazine distribution is recorded in the DC CISF Magazines tab and is excluded from newspaper totals.</p><button class="secondary go-mag" type="button">Open Magazine Register</button></article>`;
+ $('deptGrid').innerHTML=html;
+ $('deptGrid').querySelectorAll('.add-paper').forEach(btn=>btn.addEventListener('click',()=>{const card=btn.closest('.dept-card'),input=card.querySelector('.new-paper'),name=input.value.trim().toUpperCase();if(!name)return toast('Enter a newspaper name first.');if([...card.querySelectorAll('.paper-row')].some(r=>r.dataset.paper.toLowerCase()===name.toLowerCase()))return toast('This newspaper is already listed.');card.insertAdjacentHTML('beforeend',rowHTML(name,{distributed:false,quantity:1}));input.value='';updateCount(card)}));
+ $('deptGrid').querySelectorAll('.go-mag').forEach(b=>b.addEventListener('click',()=>activateTab('magazines')));
+ $('deptGrid').querySelectorAll('.paper-row .dist').forEach(ch=>ch.addEventListener('change',()=>{const q=ch.closest('.paper-row').querySelector('.qty');if(ch.checked&&(!q.value||Number(q.value)<1))q.value=1}));
+ $('deptGrid').querySelectorAll('.remove-paper').forEach(btn=>btn.addEventListener('click',()=>{const row=btn.closest('.paper-row'),card=btn.closest('.dept-card');if(confirm('Delete '+row.dataset.paper+' from '+card.dataset.dept+' for '+fmtDate(currentDate)+'?')){row.remove();updateCount(card)}}));
+}
+function rowHTML(name,r){return `<div class="paper-row" data-paper="${esc(name)}"><label class="paper-name"><input class="dist" type="checkbox" ${r.distributed?'checked':''}><span>${esc(name)}</span></label><input class="qty" type="number" min="0" step="1" value="${Number(r.quantity)||0}" aria-label="Quantity for ${esc(name)}"><span class="qty-label">Copies</span><button class="remove-paper" type="button" title="Delete this record" aria-label="Delete ${esc(name)}">×</button></div>`}
+function updateCount(card){card.querySelector('.count').textContent=card.querySelectorAll('.paper-row').length+' newspapers'}
+function saveDay(){const departments=getRows();let any=false;Object.values(departments).forEach(rows=>rows.forEach(r=>{if(r.distributed){if(r.quantity<1)r.quantity=1;any=true}}));db.days[currentDate]={departments,updatedAt:new Date().toISOString()};try{persist();$('savedLabel').textContent='Saved successfully';toast(any?'Distribution saved for '+fmtDate(currentDate):'Record saved. No copies counted until marked distributed.');renderHistory();renderReports()}catch(e){toast('Save failed: browser storage may be full.')}}
+function activateTab(tab){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===tab));if(tab==='reports')renderReports();if(tab==='history')renderHistory();if(tab==='magazines')renderMagazines()}
+function monthKey(){return $('reportYear').value+'-'+$('reportMonth').value}
+function monthRecords(){const prefix=monthKey();return Object.entries(db.days).filter(([d])=>d.startsWith(prefix)).sort(([a],[b])=>a.localeCompare(b))}
+function renderReports(){
+ const records=monthRecords();let total=0,days=0,papers={},depts={},daily=[];
+ records.forEach(([date,rec])=>{let dayTotal=0;Object.entries(rec.departments||{}).forEach(([dept,rows])=>(rows||[]).forEach(r=>{if(r.distributed&&Number(r.quantity)>0){const q=Number(r.quantity);total+=q;dayTotal+=q;papers[r.name]=(papers[r.name]||0)+q;depts[dept]=(depts[dept]||0)+q}}));if(dayTotal>0)days++;daily.push([date,dayTotal])});
+ $('reportMonthLabel').textContent=new Date(Number($('reportYear').value),Number($('reportMonth').value)-1,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+ $('stats').innerHTML=statHTML('Total copies',total)+statHTML('Departments with distribution',Object.keys(depts).length)+statHTML('Newspapers distributed',Object.keys(papers).length)+statHTML('Active distribution days',days);
+ $('paperReport').innerHTML=tableHTML(['Newspaper','Total copies'],Object.entries(papers).sort((a,b)=>a[0].localeCompare(b[0])).map(([n,q])=>[n,q]),true);
+ $('deptReport').innerHTML=tableHTML(['Department','Total copies'],Object.entries(depts).sort((a,b)=>a[0].localeCompare(b[0])).map(([n,q])=>[n,q]),true);
+ $('dailyReport').innerHTML=tableHTML(['Date','Total copies'],daily.map(([d,q])=>[fmtDate(d),q]),true);
+ const mags=db.magazines.filter(m=>m.date.startsWith(monthKey())).sort((a,b)=>a.date.localeCompare(b.date));
+ $('magReport').innerHTML=tableHTML(['Date','Magazine','Quantity','Remarks'],mags.map(m=>[fmtDate(m.date),m.name,m.quantity,m.remarks||'—']),true);
+}
+function statHTML(label,value){return `<div class="stat"><span>${label}</span><strong>${value.toLocaleString('en-IN')}</strong></div>`}
+function tableHTML(headers,rows,numericLast=false){if(!rows.length)return '<div class="empty">No saved distribution records for this period.</div>';return `<table><thead><tr>${headers.map((h,i)=>`<th class="${numericLast&&i===headers.length-1?'num':''}">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map((v,i)=>`<td class="${numericLast&&i===row.length-1?'num':''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+function renderHistory(){const rows=Object.entries(db.days).sort(([a],[b])=>b.localeCompare(a)).map(([date,rec])=>{let count=0,items=0;Object.values(rec.departments||{}).forEach(list=>(list||[]).forEach(r=>{if(r.distributed&&r.quantity>0){count+=Number(r.quantity);items++}}));return [date,count,items]});$('historyTable').innerHTML=rows.length?`<table><thead><tr><th>Distribution date</th><th class="num">Total copies</th><th class="num">Distributed items</th><th>Action</th></tr></thead><tbody>${rows.map(([d,q,n])=>`<tr><td class="history-date">${fmtDate(d)}</td><td class="num">${q}</td><td class="num">${n}</td><td><button class="secondary load-date" data-date="${d}" type="button">Load / Edit</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No daily records saved yet.</div>';$('historyTable').querySelectorAll('.load-date').forEach(b=>b.addEventListener('click',()=>{$('entryDate').value=b.dataset.date;setDate(b.dataset.date);activateTab('entry')}))}
+function renderMagazines(){const rows=db.magazines.slice().sort((a,b)=>b.date.localeCompare(a.date));$('magHistory').innerHTML=rows.length?`<table><thead><tr><th>Date</th><th>Magazine</th><th class="num">Quantity</th><th>Remarks</th><th>Actions</th></tr></thead><tbody>${rows.map(m=>`<tr><td>${fmtDate(m.date)}</td><td>${esc(m.name)}</td><td class="num">${m.quantity}</td><td>${esc(m.remarks||'—')}</td><td><button class="secondary edit-mag" data-id="${m.id}" type="button">Edit</button> <button class="danger delete-mag" data-id="${m.id}" type="button">Delete</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No magazine entries recorded.</div>';
+ $('magHistory').querySelectorAll('.delete-mag').forEach(b=>b.addEventListener('click',()=>{if(confirm('Delete this magazine record?')){db.magazines=db.magazines.filter(m=>m.id!==b.dataset.id);persist();renderMagazines();renderReports();toast('Magazine record deleted.')}}));
+ $('magHistory').querySelectorAll('.edit-mag').forEach(b=>b.addEventListener('click',()=>{const m=db.magazines.find(x=>x.id===b.dataset.id);if(!m)return;$('magDate').value=m.date;$('magName').value=m.name;$('magQty').value=m.quantity;$('magRemarks').value=m.remarks||'';$('addMagBtn').dataset.editId=m.id;$('addMagBtn').textContent='Update magazine entry';window.scrollTo({top:0,behavior:'smooth'})}));
+}
+function exportCSV(){const rows=[['Record Type','Date','Department','Newspaper / Magazine','Quantity','Remarks']];monthRecords().forEach(([date,rec])=>Object.entries(rec.departments||{}).forEach(([dept,list])=>(list||[]).forEach(r=>{if(r.distributed&&r.quantity>0)rows.push(['Newspaper',date,dept,r.name,r.quantity,''])})));db.magazines.filter(m=>m.date.startsWith(monthKey())).forEach(m=>rows.push(['Magazine',m.date,'DC CISF',m.name,m.quantity,m.remarks||'']));const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download('\ufeff'+csv,`SAIL_Newspaper_Report_${monthKey()}.csv`,'text/csv;charset=utf-8');}
+function download(content,name,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+function initReportSelectors(){const now=new Date();$('reportMonth').innerHTML=Array.from({length:12},(_,i)=>`<option value="${String(i+1).padStart(2,'0')}">${new Date(2000,i,1).toLocaleDateString('en-IN',{month:'long'})}</option>`).join('');const years=[];for(let y=now.getFullYear()-5;y<=now.getFullYear()+1;y++)years.push(y);$('reportYear').innerHTML=years.map(y=>`<option>${y}</option>`).join('');$('reportMonth').value=String(now.getMonth()+1).padStart(2,'0');$('reportYear').value=String(now.getFullYear())}
+$('entryDate').addEventListener('change',e=>{if(e.target.value)setDate(e.target.value)});
+$('todayBtn').addEventListener('click',()=>setDate(today()));
+$('saveBtn').addEventListener('click',saveDay);
+$('clearBtn').addEventListener('click',()=>{if(confirm('Discard unsaved changes and reload the saved record for this date?'))renderEntry()});
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>activateTab(b.dataset.tab)));
+$('refreshReport').addEventListener('click',renderReports);$('reportMonth').addEventListener('change',renderReports);$('reportYear').addEventListener('change',renderReports);$('csvBtn').addEventListener('click',exportCSV);$('printBtn').addEventListener('click',()=>{activateTab('reports');window.print()});
+$('addMagBtn').addEventListener('click',()=>{const date=$('magDate').value,name=$('magName').value.trim(),quantity=Number($('magQty').value),remarks=$('magRemarks').value.trim(),editId=$('addMagBtn').dataset.editId;if(!date||!name||!Number.isInteger(quantity)||quantity<1)return toast('Enter a date, magazine name and valid quantity.');if(editId){const m=db.magazines.find(x=>x.id===editId);if(m)Object.assign(m,{date,name,quantity,remarks});delete $('addMagBtn').dataset.editId;$('addMagBtn').textContent='Save magazine entry';}else db.magazines.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),date,name,quantity,remarks});persist();$('magName').value='';$('magQty').value=1;$('magRemarks').value='';renderMagazines();renderReports();toast('Magazine entry saved.')});
+$('backupBtn').addEventListener('click',()=>download(JSON.stringify({app:'SAIL-SSP Newspaper Distribution Tracker',version:1,exportedAt:new Date().toISOString(),data:db},null,2),`SAIL_Tracker_Backup_${today()}.json`,'application/json'));
+$('restoreBtn').addEventListener('click',()=>$('restoreFile').click());
+$('restoreFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const obj=JSON.parse(await file.text()),candidate=obj.data||obj;if(!candidate.days||!Array.isArray(candidate.magazines))throw new Error('Invalid backup structure');if(!confirm('Restore this backup? It will replace the records currently stored in this browser.'))return;db=candidate;persist();setDate(currentDate);renderReports();renderHistory();renderMagazines();toast('Backup restored successfully.')}catch(err){toast('Restore failed: '+err.message)}finally{e.target.value=''}});
+$('themeBtn').addEventListener('click',()=>{document.body.classList.toggle('dark');$('themeBtn').textContent=document.body.classList.contains('dark')?'☀ Light mode':'☾ Dark mode';localStorage.setItem('sail_tracker_theme',document.body.classList.contains('dark')?'dark':'light')});
+load();initReportSelectors();if(localStorage.getItem('sail_tracker_theme')==='dark'){document.body.classList.add('dark');$('themeBtn').textContent='☀ Light mode'}setDate(today());$('magDate').value=today();renderReports();renderHistory();renderMagazines();
+})();
+</script>
+</body>
+</html>
