@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SAIL-SSP | Newspaper Distribution Tracker</title>
+<title>Daily Desk | Newspaper Distribution Tracker</title>
 <style>
 :root{--navy:#12304a;--blue:#176b87;--red:#b3262d;--bg:#f3f6f8;--card:#fff;--text:#1d2935;--muted:#647383;--line:#dce4e9;--soft:#eaf2f5;--green:#16794b;--shadow:0 5px 20px rgba(18,48,74,.07)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",Arial,sans-serif}body.dark{--bg:#101820;--card:#182530;--text:#e8eef2;--muted:#a8b6c1;--line:#30414e;--soft:#203746;--shadow:0 5px 20px rgba(0,0,0,.18)}
@@ -29,7 +29,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
 </head>
 <body>
 <header>
- <div class="brand"><div class="emblem">SAIL</div><div><h1>Newspaper Distribution Tracker</h1><p>Salem Steel Plant · General Administration Department</p></div></div>
+ <div class="brand"><div class="emblem">DD</div><div><h1>Newspaper Distribution Tracker</h1><p>Salem Steel Plant · General Administration Department</p></div></div>
  <div class="header-actions"><button id="themeBtn" type="button">☾ Dark mode</button><button id="backupBtn" type="button">JSON Backup</button><button id="restoreBtn" type="button">Restore Backup</button><input id="restoreFile" type="file" accept=".json,application/json" hidden></div>
 </header>
 <main>
@@ -84,7 +84,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
   <div class="panel"><h3>Magazine distribution records</h3><div class="table-wrap" id="magHistory"></div></div>
  </section>
 </main>
-<footer>SAIL – Salem Steel Plant · General Administration Department · Data is stored locally in this browser.</footer>
+<footer>Salem Steel Plant · General Administration Department · Data is stored locally in this browser.</footer>
 <div class="toast" id="toast" role="status"></div>
 <script>
 (() => {
@@ -150,7 +150,7 @@ function renderMagazines(){const rows=db.magazines.slice().sort((a,b)=>b.date.lo
  $('magHistory').querySelectorAll('.delete-mag').forEach(b=>b.addEventListener('click',()=>{if(confirm('Delete this magazine record?')){db.magazines=db.magazines.filter(m=>m.id!==b.dataset.id);persist();renderMagazines();renderReports();toast('Magazine record deleted.')}}));
  $('magHistory').querySelectorAll('.edit-mag').forEach(b=>b.addEventListener('click',()=>{const m=db.magazines.find(x=>x.id===b.dataset.id);if(!m)return;$('magDate').value=m.date;$('magName').value=m.name;$('magQty').value=m.quantity;$('magRemarks').value=m.remarks||'';$('addMagBtn').dataset.editId=m.id;$('addMagBtn').textContent='Update magazine entry';window.scrollTo({top:0,behavior:'smooth'})}));
 }
-function exportCSV(){const rows=[['Record Type','Date','Department','Newspaper / Magazine','Quantity','Remarks']];monthRecords().forEach(([date,rec])=>Object.entries(rec.departments||{}).forEach(([dept,list])=>(list||[]).forEach(r=>{if(r.distributed&&r.quantity>0)rows.push(['Newspaper',date,dept,r.name,r.quantity,''])})));db.magazines.filter(m=>m.date.startsWith(monthKey())).forEach(m=>rows.push(['Magazine',m.date,'DC CISF',m.name,m.quantity,m.remarks||'']));const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download('\ufeff'+csv,`SAIL_Newspaper_Report_${monthKey()}.csv`,'text/csv;charset=utf-8');}
+function exportCSV(){const rows=[['Record Type','Date','Department','Newspaper / Magazine','Quantity','Remarks']];monthRecords().forEach(([date,rec])=>Object.entries(rec.departments||{}).forEach(([dept,list])=>(list||[]).forEach(r=>{if(r.distributed&&r.quantity>0)rows.push(['Newspaper',date,dept,r.name,r.quantity,''])})));db.magazines.filter(m=>m.date.startsWith(monthKey())).forEach(m=>rows.push(['Magazine',m.date,'DC CISF',m.name,m.quantity,m.remarks||'']));const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download('\ufeff'+csv,`Daily_Desk_Newspaper_Report_${monthKey()}.csv`,'text/csv;charset=utf-8');}
 function download(content,name,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
 function initReportSelectors(){const now=new Date();$('reportMonth').innerHTML=Array.from({length:12},(_,i)=>`<option value="${String(i+1).padStart(2,'0')}">${new Date(2000,i,1).toLocaleDateString('en-IN',{month:'long'})}</option>`).join('');const years=[];for(let y=now.getFullYear()-5;y<=now.getFullYear()+1;y++)years.push(y);$('reportYear').innerHTML=years.map(y=>`<option>${y}</option>`).join('');$('reportMonth').value=String(now.getMonth()+1).padStart(2,'0');$('reportYear').value=String(now.getFullYear())}
 $('entryDate').addEventListener('change',e=>{if(e.target.value)setDate(e.target.value)});
@@ -160,7 +160,7 @@ $('clearBtn').addEventListener('click',()=>{if(confirm('Discard unsaved changes 
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>activateTab(b.dataset.tab)));
 $('refreshReport').addEventListener('click',renderReports);$('reportMonth').addEventListener('change',renderReports);$('reportYear').addEventListener('change',renderReports);$('csvBtn').addEventListener('click',exportCSV);$('printBtn').addEventListener('click',()=>{activateTab('reports');window.print()});
 $('addMagBtn').addEventListener('click',()=>{const date=$('magDate').value,name=$('magName').value.trim(),quantity=Number($('magQty').value),remarks=$('magRemarks').value.trim(),editId=$('addMagBtn').dataset.editId;if(!date||!name||!Number.isInteger(quantity)||quantity<1)return toast('Enter a date, magazine name and valid quantity.');if(editId){const m=db.magazines.find(x=>x.id===editId);if(m)Object.assign(m,{date,name,quantity,remarks});delete $('addMagBtn').dataset.editId;$('addMagBtn').textContent='Save magazine entry';}else db.magazines.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),date,name,quantity,remarks});persist();$('magName').value='';$('magQty').value=1;$('magRemarks').value='';renderMagazines();renderReports();toast('Magazine entry saved.')});
-$('backupBtn').addEventListener('click',()=>download(JSON.stringify({app:'SAIL-SSP Newspaper Distribution Tracker',version:1,exportedAt:new Date().toISOString(),data:db},null,2),`SAIL_Tracker_Backup_${today()}.json`,'application/json'));
+$('backupBtn').addEventListener('click',()=>download(JSON.stringify({app:'Daily Desk Newspaper Distribution Tracker',version:1,exportedAt:new Date().toISOString(),data:db},null,2),`Daily_Desk_Backup_${today()}.json`,'application/json'));
 $('restoreBtn').addEventListener('click',()=>$('restoreFile').click());
 $('restoreFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const obj=JSON.parse(await file.text()),candidate=obj.data||obj;if(!candidate.days||!Array.isArray(candidate.magazines))throw new Error('Invalid backup structure');if(!confirm('Restore this backup? It will replace the records currently stored in this browser.'))return;db=candidate;persist();setDate(currentDate);renderReports();renderHistory();renderMagazines();toast('Backup restored successfully.')}catch(err){toast('Restore failed: '+err.message)}finally{e.target.value=''}});
 $('themeBtn').addEventListener('click',()=>{document.body.classList.toggle('dark');$('themeBtn').textContent=document.body.classList.contains('dark')?'☀ Light mode':'☾ Dark mode';localStorage.setItem('sail_tracker_theme',document.body.classList.contains('dark')?'dark':'light')});
